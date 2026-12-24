@@ -4,11 +4,11 @@ public import FaestPotluckSRAM
 
 @[expose] public section
 
-#print axioms FaestPotluckSRAM.mpcit_store_all_ge_dp_optimal
-#print axioms FaestPotluckSRAM.mpcit_vole_linear_check_preserved
-#print axioms FaestPotluckSRAM.faest_presignature_reuse_key_recovery
-#print axioms FaestPotluckSRAM.faest_single_fault_differential_leak
-#print axioms FaestPotluckSRAM.faest_potluck_offline_online_conservation
-#print axioms FaestPotluckSRAM.ggm_depth_capacity_bound
+/-! Axiom audit and fresh `leanchecker` replay target for `FaestPotluckSRAM`. -/
+
+#print axioms FaestPotluckSRAM.streaming_checkpoint_dp_optimal
+#print axioms FaestPotluckSRAM.interval_demand_dp_primal_dual_optimal
+#print axioms FaestPotluckSRAM.ggm_copath_unique_and_minimal
+#print axioms FaestPotluckSRAM.vole_poly_hash_soundness_and_reuse
 
 end

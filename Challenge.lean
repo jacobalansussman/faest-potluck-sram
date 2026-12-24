@@ -1,14 +1,19 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Field.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Ring.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Fin
 
 /-!
-# Palomar Challenge — Optimal Streaming SRAM Schedules, Presignature-Reuse Fault Laws, and GGM Depth Bounds for Embedded FAEST' (Potluck) and MPC-in-the-Head
+# Palomar Challenge — Exact Streaming Checkpointing DP, Interval-Demand Primal–Dual Optimality,
+Binary GGM Copath Minimality, and VOLE Polynomial-Hash Soundness
 
-Standalone headline theorem statements with zero custom definitions in their types.
+Standalone challenge interface importing only Mathlib.
 The `sorry` proofs belong exclusively to this challenge interface file.
 -/
 
@@ -18,44 +23,88 @@ namespace FaestPotluckSRAM
 
 open scoped BigOperators
 
-theorem mpcit_store_all_ge_dp_optimal
-    {m : ℕ} (d : ℕ) (a : Fin m → ℕ) (hle : ∀ i : Fin m, a i ≤ d) :
-    (∑ i : Fin m, a i ≤ m * d) ∧
-    ((∃ j : Fin m, a j < d) → ∑ i : Fin m, a i < m * d) := by
+/-- Bellman 0/1 dynamic program returning the minimum total recomputation cost over the
+first `k` streaming stages subject to a cumulative checkpoint SRAM budget `B`. -/
+def dpMinRecomp (sz rc : ℕ → ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | k + 1, B =>
+    if sz k ≤ B then
+      min (dpMinRecomp sz rc k (B - sz k)) (rc k + dpMinRecomp sz rc k B)
+    else
+      rc k + dpMinRecomp sz rc k B
+
+/-- Forward `O(m^2)` longest-path prefix potential for interval demand matrix `w`:
+`intervalDP w 0 = 0`, and `intervalDP w (j + 1) = max_{0 ≤ i ≤ j} (intervalDP w i + w i (j + 1))`. -/
+def intervalDP (w : ℕ → ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | j + 1 =>
+    (Finset.univ : Finset (Fin (j + 1))).sup (fun i => intervalDP w i.val + w i.val (j + 1))
+termination_by j => j
+decreasing_by exact i.isLt
+
+/-- A leaf `x : Fin d → Bool` lies in the binary GGM subtree specified by prefix `p`
+if `x` agrees with `p.2` on the first `p.1.val` bits. -/
+def ggmMatches {d : ℕ} (p : (k : Fin (d + 1)) × (Fin k.val → Bool)) (x : Fin d → Bool) : Prop :=
+  ∀ i : Fin p.1.val,
+    x ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_of_lt_succ p.1.isLt)⟩ = p.2 i
+
+/-- The `i`-th sibling subtree along the copath to `target : Fin d → Bool`: agrees with
+`target` on the first `i.val` bits and flips bit `i`. -/
+def ggmCopath (d : ℕ) (target : Fin d → Bool) (i : Fin d) :
+    (k : Fin (d + 1)) × (Fin k.val → Bool) :=
+  ⟨⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩, fun j =>
+    if h : j.val < i.val then
+      target ⟨j.val, Nat.lt_trans h i.isLt⟩
+    else
+      !(target i)⟩
+
+theorem streaming_checkpoint_dp_optimal
+    (sz rc : ℕ → ℕ) (m B : ℕ) :
+    (∃ S : Finset (Fin m),
+      (∑ i ∈ S, sz i.val) ≤ B ∧
+      (∑ i ∈ Finset.univ \ S, rc i.val) = dpMinRecomp sz rc m B) ∧
+    (∀ S : Finset (Fin m),
+      (∑ i ∈ S, sz i.val) ≤ B →
+      dpMinRecomp sz rc m B ≤ ∑ i ∈ Finset.univ \ S, rc i.val) := by
   sorry
 
-theorem mpcit_vole_linear_check_preserved
-    {N : ℕ} {R : Type*} [CommRing R] (u v w : Fin N → R) (Δ : R)
-    (h : ∀ i : Fin N, v i = u i * Δ + w i) :
-    (∑ i : Fin N, v i) = (∑ i : Fin N, u i) * Δ + (∑ i : Fin N, w i) := by
+theorem interval_demand_dp_primal_dual_optimal
+    (w : ℕ → ℕ → ℕ) (m : ℕ) :
+    ((∑ t : Fin m, (intervalDP w (t.val + 1) - intervalDP w t.val)) = intervalDP w m) ∧
+    (∀ i j : ℕ, i < j → j ≤ m →
+      w i j ≤ ∑ t ∈ Finset.Ico i j, (intervalDP w (t + 1) - intervalDP w t)) ∧
+    (∃ pts : List ℕ,
+      pts.Pairwise (· < ·) ∧
+      pts.head? = some 0 ∧
+      pts.getLast? = some m ∧
+      (pts.zipWith w pts.tail).sum = intervalDP w m) ∧
+    (∀ b : ℕ → ℕ,
+      (∀ i j : ℕ, i < j → j ≤ m → w i j ≤ ∑ t ∈ Finset.Ico i j, b t) →
+      intervalDP w m ≤ ∑ t : Fin m, b t.val) := by
   sorry
 
-theorem faest_presignature_reuse_key_recovery
-    {R : Type*} [CommRing R]
-    (r k c₁ c₂ z₁ z₂ u : R)
-    (h₁ : z₁ = r + c₁ * k)
-    (h₂ : z₂ = r + c₂ * k)
-    (hu : u * (c₁ - c₂) = 1) :
-    (z₁ - z₂) * u = k := by
+theorem ggm_copath_unique_and_minimal
+    (d : ℕ) (target : Fin d → Bool) :
+    (∀ i : Fin d, ¬ ggmMatches (ggmCopath d target i) target) ∧
+    (∀ x : Fin d → Bool, x ≠ target → ∃! i : Fin d, ggmMatches (ggmCopath d target i) x) ∧
+    (∀ C : Finset ((k : Fin (d + 1)) × (Fin k.val → Bool)),
+      (∀ p ∈ C, ¬ ggmMatches p target) →
+      (∀ x : Fin d → Bool, x ≠ target → ∃ p ∈ C, ggmMatches p x) →
+      d ≤ C.card) := by
   sorry
 
-theorem faest_single_fault_differential_leak
-    {R : Type*} [CommRing R]
-    (r c k z z' Δ : R)
-    (hz : z = r + c * k)
-    (hz' : z' = r + c * k + Δ) :
-    z' - z = Δ := by
-  sorry
-
-theorem faest_potluck_offline_online_conservation
-    (T_off T_on T_total : ℕ)
-    (hcons : T_off + T_on = T_total)
-    (hfast : 50 * T_on ≤ T_total) :
-    49 * T_on ≤ T_off ∧ T_on ≤ T_total ∧ T_total - T_off = T_on := by
-  sorry
-
-theorem ggm_depth_capacity_bound (d k : ℕ) (h : d < k) :
-    2 ^ d < 2 ^ k := by
+theorem vole_poly_hash_soundness_and_reuse
+    {K : Type*} [Field K] [DecidableEq K] {N : ℕ}
+    (Δ : K) (u v q : Fin N → K) :
+    ((∀ i : Fin N, q i = v i + u i * Δ) →
+      ∀ χ : K, ∑ i : Fin N, q i * χ ^ i.val = ∑ i : Fin N, (v i + u i * Δ) * χ ^ i.val) ∧
+    ((∃ i : Fin N, q i ≠ v i + u i * Δ) →
+      ∀ S : Finset K,
+        (S.filter (fun χ =>
+          ∑ i : Fin N, q i * χ ^ i.val = ∑ i : Fin N, (v i + u i * Δ) * χ ^ i.val)).card ≤
+          N - 1) ∧
+    (∀ r k c₁ c₂ z₁ z₂ : K,
+      z₁ = r + c₁ * k → z₂ = r + c₂ * k → c₁ ≠ c₂ → (z₁ - z₂) / (c₁ - c₂) = k) := by
   sorry
 
 end FaestPotluckSRAM

@@ -2,9 +2,9 @@
 # Palomar v0.4 submission metadata (Lean v4.37.1, Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf).
 version: "v0.4"
 project:
-  name: "Optimal Streaming SRAM Schedules, Presignature-Reuse Fault Laws, and GGM Depth Bounds for Embedded FAEST' (Potluck) and MPC-in-the-Head"
+  name: "Dynamic-Programming Streaming Schedules, Binary GGM Copath Minimality, and VOLE Polynomial-Hash Soundness for Embedded FAEST' (Potluck) and MPC-in-the-Head"
   description: >-
-    A zero-sorry, zero-custom-axiom Lean 4 formalization establishing algebraic and combinatorial laws for embedded MPC-in-the-Head signatures (FAEST, FAEST'/Potluck, MQOM, SDitH): (1) Store-All SRAM upper bounds and strict savings under per-round streaming dynamic programming; (2) exact multi-party VOLE linear aggregation over arbitrary commutative rings; (3) one-multiplication secret-key recovery under presignature reuse and exact single-fault differential isolation over arbitrary commutative rings; (4) offline/online work conservation for Potluck-style presignatures; (5) exact binary GGM seed-tree depth-capacity bounds (2^d < 2^k for d < k); and (6) arithmetic witnesses certifying the 10-stage Cortex-M4 SRAM schedule (150 KB -> 64,000 B < 128 KB) and 8-round 52.5% DP schedule from the companion audits.
+    A zero-sorry, zero-custom-axiom Lean 4 formalization of four core algorithmic and cryptographic theorems underlying embedded MPC-in-the-Head and VOLE-in-the-Head signatures (FAEST, FAEST'/Potluck, MQOM, SDitH): (1) exact global Bellman 0/1 dynamic-programming optimality over all 2^m checkpoint subsets under an SRAM capacity bound B (streaming_checkpoint_dp_optimal); (2) exact primal-dual minimax optimality of the O(m^2) interval-demand prefix-potential DP with an explicit disjoint-interval dual chain certificate (interval_demand_dp_primal_dual_optimal); (3) formal depth-d binary GGM seed-tree copath uniqueness and the exact information-theoretic punctured-opening lower bound d <= C.card for every valid subtree-prefix cover (ggm_copath_unique_and_minimal); and (4) VOLE polynomial-hash aggregation soundness over arbitrary fields via Polynomial.card_roots' (at most N - 1 false-accept challenges in any finite challenge set whenever any coordinate is corrupted) together with presignature-reuse linear key extraction (vole_poly_hash_soundness_and_reuse).
   authors: ["Jacob Sussman"]
   responsible_maintainers: ["Jacob Sussman"]
   license: "Apache-2.0"
@@ -18,28 +18,25 @@ sources:
     type: other
     relationship: background
     location: "Notes 000006, 000008, and 000135"
-    note: "Motivates the FAEST' offline/online presignature conservation law, presignature reuse/fault sensitivity, and GGM seed-tree depth barrier."
+    note: "Motivates the FAEST' offline/online presignature memory constraints, presignature reuse/fault sensitivity, and GGM seed-tree depth barrier."
   - title: "FAEST: Digital Signatures from AES and VOLE-in-the-Head (NIST PQC Round 2)"
     authors: ["Carsten Baum", "Lennart Braun", "Cyprien Delpech de Saint Guilhem", "Michael Klooß", "Emmanuela Orsini", "Lawrence Roy", "Peter Scholl"]
     id: "https://eprint.iacr.org/2023/994"
     type: paper
     relationship: background
-    location: "VOLE-in-the-Head linear consistency and GGM seed trees"
-    note: "Supplies the underlying VOLE-in-the-Head linear relation and binary GGM tree model."
-  - title: "Optimal Streaming SRAM Schedules for FAEST' (Potluck) and Embedded MPC-in-the-Head on 128 KB Microcontrollers, with Fault Sensitivity and GGM Depth Bounds"
+    location: "VOLE-in-the-Head consistency checks and binary GGM seed trees"
+    note: "Supplies the underlying VOLE polynomial-hash consistency check and binary GGM tree model."
+  - title: "Dynamic-Programming Streaming Schedules, Binary GGM Copath Minimality, and VOLE Polynomial-Hash Soundness for Embedded FAEST' (Potluck) and MPC-in-the-Head"
     authors: ["Jacob Sussman"]
-    id: "hexagon:2612.06903v1"
+    id: "hexagon:2612.06903v2"
     type: paper
     relationship: formalizes
     location: "https://hexagonmath.org/abs/2612.06903"
     note: "Companion manuscript formally verified by this standalone Lean 4 package."
-related_formalizations:
-  - id: "https://prove2.me/theorems/2008605c-e8f5-56ec-9215-09aa9f27de42"
-    relationship: other
-    note: "Prove2.me 4-node verified DAG (Lean v4.33.1 / Mathlib 0df444a, 4/4 Proved, public)."
+related_formalizations: []
 status:
   scope: >-
-    The six Challenge theorems are proved universally over arbitrary commutative rings R, finite index dimensions m and N, and natural numbers d and k, with zero custom definitions in their types. Concrete Cortex-M4 byte counts, WAN latencies, and DP schedule sums are formalized separately as exact arithmetic witnesses (mpcit_ram_savings_exact_witness and bridge57_faest_potluck_sram_fault_witness) matching the companion Python experiments; hardware timing and fault-injection measurements themselves are outside the Lean kernel.
+    All four headline Challenge theorems are proved universally in Lean 4 over arbitrary natural-number parameters (m, B, d, N), arbitrary checkpoint size/cost functions (sz, rc), arbitrary interval demand functions w, arbitrary binary GGM targets and subtree covers C, and arbitrary fields K. Four concise, transparent helper definitions (dpMinRecomp, intervalDP, ggmMatches, ggmCopath) appear identically in Challenge.lean and the library modules; vole_poly_hash_soundness_and_reuse uses zero custom definitions. Companion finite-field codec benchmarks, analytical Cortex-M4 SRAM working-set budget calculations, and fault-injection simulations are performed in Python outside the Lean kernel.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -48,53 +45,44 @@ automation:
     - method: agent
       models: ["Gemini"]
       framework: "Antigravity CLI"
-      tool_setup: "Lean v4.37.1 formalization, Palomar Challenge/Comparator packaging, strict -DautoImplicit=false -DwarningAsError=true checks, and fresh leanchecker replay on Linux."
+      tool_setup: "Lean v4.37.1 formalization, Palomar Challenge/Comparator packaging, strict -DautoImplicit=false -DwarningAsError=true checks, exact Expr comparator verification, and fresh leanchecker replay on Linux."
   notes: >-
     Initiated, directed, and reviewed by Jacob Sussman with Gemini (Antigravity CLI).
     Verified on Lean v4.37.1 / Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf with zero sorry (outside Challenge.lean),
     zero custom axioms, #print axioms subset of [propext, Classical.choice, Quot.sound],
+    exact Expr match between Challenge and FaestPotluckSRAM for all 4 theorems and all 4 helper defs,
     and fresh kernel replay via leanchecker --verbose --fresh Compare.
 fidelity:
   divergences: >-
-    None on the algebraic, combinatorial, and GGM depth theorems: all six Challenge statements use only standard Mathlib types (CommRing, Fin, Finset.sum, Nat). Concrete microcontroller SRAM budgets (150 KB -> 64,000 B < 128 KB) are formalized as exact integer arithmetic witnesses derived from the dynamic-programming schedule rather than a machine-code model of ARM Cortex-M4.
+    None on the four formal theorems (Bellman checkpointing DP optimality, interval-demand primal-dual DP optimality, binary GGM copath uniqueness and minimality, and VOLE polynomial-hash soundness with presignature-reuse extraction). Analytical microcontroller SRAM working-set budget tables, proportional scaling illustrations, finite-field backward decoding audits, and fault-injection simulations are empirical Python models outside the Lean kernel rather than a machine-code formalization of ARM Cortex-M4 firmware.
 review:
   status: agent-reviewed
   reviewers: ["Gemini"]
   notes: >-
     Automated statement fidelity, zero-cheat scan, strict compiler check
-    (-DautoImplicit=false -DwarningAsError=true), axiom audit, and fresh leanchecker replay
-    performed by Gemini (Antigravity CLI) under Jacob Sussman's direction.
+    (-DautoImplicit=false -DwarningAsError=true), exact Expr comparison, axiom audit,
+    and fresh leanchecker replay performed by Gemini (Antigravity CLI) under Jacob Sussman's direction.
 alignment:
   namespace: FaestPotluckSRAM
   statements:
-    - source: "Companion manuscript — mpcit_store_all_ge_dp_optimal"
-      lean: FaestPotluckSRAM.mpcit_store_all_ge_dp_optimal
-      module: FaestPotluckSRAM
+    - source: "Companion manuscript — Theorem 2.1 (streaming_checkpoint_dp_optimal)"
+      lean: FaestPotluckSRAM.streaming_checkpoint_dp_optimal
+      module: FaestPotluckSRAM.CheckpointDP
       status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
-    - source: "Companion manuscript — mpcit_vole_linear_check_preserved"
-      lean: FaestPotluckSRAM.mpcit_vole_linear_check_preserved
-      module: FaestPotluckSRAM
+      note: "Exact global Bellman 0/1-DP optimality over all 2^m checkpoint subsets; verified against Challenge.lean."
+    - source: "Companion manuscript — Theorem 2.3 (interval_demand_dp_primal_dual_optimal)"
+      lean: FaestPotluckSRAM.interval_demand_dp_primal_dual_optimal
+      module: FaestPotluckSRAM.IntervalDemandDP
       status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
-    - source: "Companion manuscript — faest_presignature_reuse_key_recovery"
-      lean: FaestPotluckSRAM.faest_presignature_reuse_key_recovery
-      module: FaestPotluckSRAM
+      note: "Exact primal-dual minimax optimality and disjoint-interval dual certificate for the O(m^2) interval-demand DP; verified against Challenge.lean."
+    - source: "Companion manuscript — Theorem 4.1 (ggm_copath_unique_and_minimal)"
+      lean: FaestPotluckSRAM.ggm_copath_unique_and_minimal
+      module: FaestPotluckSRAM.GGMCopath
       status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
-    - source: "Companion manuscript — faest_single_fault_differential_leak"
-      lean: FaestPotluckSRAM.faest_single_fault_differential_leak
-      module: FaestPotluckSRAM
+      note: "Exact unique copath coverage and d <= C.card punctured-opening lower bound on depth-d binary GGM trees; verified against Challenge.lean."
+    - source: "Companion manuscript — Theorem 3.1 (vole_poly_hash_soundness_and_reuse)"
+      lean: FaestPotluckSRAM.vole_poly_hash_soundness_and_reuse
+      module: FaestPotluckSRAM.VolePolyHash
       status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
-    - source: "Companion manuscript — faest_potluck_offline_online_conservation"
-      lean: FaestPotluckSRAM.faest_potluck_offline_online_conservation
-      module: FaestPotluckSRAM
-      status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
-    - source: "Companion manuscript — ggm_depth_capacity_bound"
-      lean: FaestPotluckSRAM.ggm_depth_capacity_bound
-      module: FaestPotluckSRAM
-      status: proved
-      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+      note: "Zero custom definitions; VOLE polynomial-hash completeness, <= N - 1 root soundness bound via Polynomial.card_roots', and presignature-reuse extraction; verified against Challenge.lean."
 acknowledgements: "Lean and Mathlib contributors."
