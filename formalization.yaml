@@ -26,7 +26,17 @@ sources:
     relationship: background
     location: "VOLE-in-the-Head linear consistency and GGM seed trees"
     note: "Supplies the underlying VOLE-in-the-Head linear relation and binary GGM tree model."
-related_formalizations: []
+  - title: "Optimal Streaming SRAM Schedules for FAEST' (Potluck) and Embedded MPC-in-the-Head on 128 KB Microcontrollers, with Fault Sensitivity and GGM Depth Bounds"
+    authors: ["Jacob Sussman"]
+    id: "hexagon:2612.06903v1"
+    type: paper
+    relationship: formalizes
+    location: "https://hexagonmath.org/abs/2612.06903"
+    note: "Companion manuscript formally verified by this standalone Lean 4 package."
+related_formalizations:
+  - id: "https://prove2.me/theorems/2008605c-e8f5-56ec-9215-09aa9f27de42"
+    relationship: other
+    note: "Prove2.me 4-node verified DAG (Lean v4.33.1 / Mathlib 0df444a, 4/4 Proved, public)."
 status:
   scope: >-
     The six Challenge theorems are proved universally over arbitrary commutative rings R, finite index dimensions m and N, and natural numbers d and k, with zero custom definitions in their types. Concrete Cortex-M4 byte counts, WAN latencies, and DP schedule sums are formalized separately as exact arithmetic witnesses (mpcit_ram_savings_exact_witness and bridge57_faest_potluck_sram_fault_witness) matching the companion Python experiments; hardware timing and fault-injection measurements themselves are outside the Lean kernel.
