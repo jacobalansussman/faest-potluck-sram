@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Palomar v0.4 submission metadata (Lean v4.37.1, Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf).
+version: "v0.4"
+project:
+  name: "Optimal Streaming SRAM Schedules, Presignature-Reuse Fault Laws, and GGM Depth Bounds for Embedded FAEST' (Potluck) and MPC-in-the-Head"
+  description: >-
+    A zero-sorry, zero-custom-axiom Lean 4 formalization establishing algebraic and combinatorial laws for embedded MPC-in-the-Head signatures (FAEST, FAEST'/Potluck, MQOM, SDitH): (1) Store-All SRAM upper bounds and strict savings under per-round streaming dynamic programming; (2) exact multi-party VOLE linear aggregation over arbitrary commutative rings; (3) one-multiplication secret-key recovery under presignature reuse and exact single-fault differential isolation over arbitrary commutative rings; (4) offline/online work conservation for Potluck-style presignatures; (5) exact binary GGM seed-tree depth-capacity bounds (2^d < 2^k for d < k); and (6) arithmetic witnesses certifying the 10-stage Cortex-M4 SRAM schedule (150 KB -> 64,000 B < 128 KB) and 8-round 52.5% DP schedule from the companion audits.
+  authors: ["Jacob Sussman"]
+  responsible_maintainers: ["Jacob Sussman"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["cs.CR", "cs.DS", "cs.LO"]
+  msc2020: ["94A60", "68W25", "68V20"]
+sources:
+  - title: "FAEST' / Potluck presignature architecture and streaming optimizations (crypto-notes 000006, 000008, 000135)"
+    authors: ["Anthropic Cryptography Research"]
+    id: "https://github.com/anthropics/crypto-notes"
+    type: other
+    relationship: background
+    location: "Notes 000006, 000008, and 000135"
+    note: "Motivates the FAEST' offline/online presignature conservation law, presignature reuse/fault sensitivity, and GGM seed-tree depth barrier."
+  - title: "FAEST: Digital Signatures from AES and VOLE-in-the-Head (NIST PQC Round 2)"
+    authors: ["Carsten Baum", "Lennart Braun", "Cyprien Delpech de Saint Guilhem", "Michael Klooß", "Emmanuela Orsini", "Lawrence Roy", "Peter Scholl"]
+    id: "https://eprint.iacr.org/2023/994"
+    type: paper
+    relationship: background
+    location: "VOLE-in-the-Head linear consistency and GGM seed trees"
+    note: "Supplies the underlying VOLE-in-the-Head linear relation and binary GGM tree model."
+related_formalizations: []
+status:
+  scope: >-
+    The six Challenge theorems are proved universally over arbitrary commutative rings R, finite index dimensions m and N, and natural numbers d and k, with zero custom definitions in their types. Concrete Cortex-M4 byte counts, WAN latencies, and DP schedule sums are formalized separately as exact arithmetic witnesses (mpcit_ram_savings_exact_witness and bridge57_faest_potluck_sram_fault_witness) matching the companion Python experiments; hardware timing and fault-injection measurements themselves are outside the Lean kernel.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["Gemini"]
+      framework: "Antigravity CLI"
+      tool_setup: "Lean v4.37.1 formalization, Palomar Challenge/Comparator packaging, strict -DautoImplicit=false -DwarningAsError=true checks, and fresh leanchecker replay on Linux."
+  notes: >-
+    Initiated, directed, and reviewed by Jacob Sussman with Gemini (Antigravity CLI).
+    Verified on Lean v4.37.1 / Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf with zero sorry (outside Challenge.lean),
+    zero custom axioms, #print axioms subset of [propext, Classical.choice, Quot.sound],
+    and fresh kernel replay via leanchecker --verbose --fresh Compare.
+fidelity:
+  divergences: >-
+    None on the algebraic, combinatorial, and GGM depth theorems: all six Challenge statements use only standard Mathlib types (CommRing, Fin, Finset.sum, Nat). Concrete microcontroller SRAM budgets (150 KB -> 64,000 B < 128 KB) are formalized as exact integer arithmetic witnesses derived from the dynamic-programming schedule rather than a machine-code model of ARM Cortex-M4.
+review:
+  status: agent-reviewed
+  reviewers: ["Gemini"]
+  notes: >-
+    Automated statement fidelity, zero-cheat scan, strict compiler check
+    (-DautoImplicit=false -DwarningAsError=true), axiom audit, and fresh leanchecker replay
+    performed by Gemini (Antigravity CLI) under Jacob Sussman's direction.
+alignment:
+  namespace: FaestPotluckSRAM
+  statements:
+    - source: "Companion manuscript — mpcit_store_all_ge_dp_optimal"
+      lean: FaestPotluckSRAM.mpcit_store_all_ge_dp_optimal
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+    - source: "Companion manuscript — mpcit_vole_linear_check_preserved"
+      lean: FaestPotluckSRAM.mpcit_vole_linear_check_preserved
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+    - source: "Companion manuscript — faest_presignature_reuse_key_recovery"
+      lean: FaestPotluckSRAM.faest_presignature_reuse_key_recovery
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+    - source: "Companion manuscript — faest_single_fault_differential_leak"
+      lean: FaestPotluckSRAM.faest_single_fault_differential_leak
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+    - source: "Companion manuscript — faest_potluck_offline_online_conservation"
+      lean: FaestPotluckSRAM.faest_potluck_offline_online_conservation
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+    - source: "Companion manuscript — ggm_depth_capacity_bound"
+      lean: FaestPotluckSRAM.ggm_depth_capacity_bound
+      module: FaestPotluckSRAM
+      status: proved
+      note: "Zero custom definitions in the theorem type; verified against Challenge.lean."
+acknowledgements: "Lean and Mathlib contributors."

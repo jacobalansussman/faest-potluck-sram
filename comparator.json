@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "FaestPotluckSRAM",
+  "theorem_names": [
+    "FaestPotluckSRAM.mpcit_store_all_ge_dp_optimal",
+    "FaestPotluckSRAM.mpcit_vole_linear_check_preserved",
+    "FaestPotluckSRAM.faest_presignature_reuse_key_recovery",
+    "FaestPotluckSRAM.faest_single_fault_differential_leak",
+    "FaestPotluckSRAM.faest_potluck_offline_online_conservation",
+    "FaestPotluckSRAM.ggm_depth_capacity_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
